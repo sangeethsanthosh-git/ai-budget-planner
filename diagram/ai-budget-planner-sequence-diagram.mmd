@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant U as User
+    participant B as Browser
+    participant F as Flask App
+    participant D as Database
+    participant M as ML Model
+    participant FL as Fallback
+
+    U->>B: Open forecast page
+    B->>F: Request forecast
+    F->>D: Fetch expense records
+    D-->>F: Return expense data
+    F->>M: Run forecast on monthly data
+
+    alt ML forecast available
+        M-->>F: Return prediction and metrics
+        F->>FL: Prepare fallback backup
+        FL-->>F: Return fallback result
+        F-->>B: Return forecast response
+        B-->>U: Show forecast result
+    else ML unavailable or insufficient data
+        M-->>F: Return no prediction
+        F->>FL: Generate fallback forecast
+        FL-->>F: Return fallback prediction
+        F-->>B: Return fallback response
+        B-->>U: Show fallback forecast
+    end

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form_mode == 'edit' %}Edit{% else %}Add{% endif %} Transaction | AI Budget Planner{% endblock %}
+{% block page_chip %}{% if form_mode == 'edit' %}Edit Transaction{% else %}Add Transaction{% endif %}{% endblock %}
+{% block header_action %}
+<a class="button button-secondary" href="{{ url_for('expenses') }}">Back to Transactions</a>
+{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <h3>{% if form_mode == 'edit' %}Update transaction{% else %}Add a new transaction{% endif %}</h3>
+            <p>Fill in the details below to keep your records up to date.</p>
+        </div>
+    </div>
+
+    <form method="post" class="form-grid form-grid-two">
+        <div>
+            <label for="date">Date</label>
+            <input id="date" name="date" type="date" value="{{ form_values.date }}" required>
+        </div>
+        <div>
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+                {% for category in allowed_categories %}
+                <option value="{{ category }}" {% if form_values.category == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="amount">Amount</label>
+            <input id="amount" name="amount" type="number" min="0.01" step="0.01" value="{{ form_values.amount }}" required>
+        </div>
+        <div>
+            <label for="payment_mode">Payment Mode</label>
+            <select id="payment_mode" name="payment_mode" required>
+                {% for mode in payment_modes %}
+                <option value="{{ mode }}" {% if form_values.payment_mode == mode %}selected{% endif %}>{{ mode }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-actions">
+            <button class="button" type="submit">{% if form_mode == 'edit' %}Update Transaction{% else %}Save Transaction{% endif %}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AI Budget Planner{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if current_user %}app-body{% else %}guest-body{% endif %}">
+    {% if current_user %}
+    <aside class="sidebar">
+        <a class="sidebar-brand" href="{{ url_for('dashboard') }}">
+            <span class="sidebar-brand-mark">AB</span>
+            <span class="sidebar-brand-text">
+                <strong>AI Budget Planner</strong>
+                <small>Simple financial dashboard</small>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <span class="nav-icon">DB</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('expenses') }}" class="sidebar-link {% if request.endpoint in ['expenses', 'add_expense', 'edit_expense'] %}active{% endif %}">
+                <span class="nav-icon">TX</span>
+                <span>Transactions</span>
+            </a>
+            <a href="{{ url_for('forecast') }}" class="sidebar-link {% if request.endpoint == 'forecast' %}active{% endif %}">
+                <span class="nav-icon">FC</span>
+                <span>Forecast</span>
+            </a>
+            <a href="{{ url_for('analysis') }}" class="sidebar-link {% if request.endpoint == 'analysis' %}active{% endif %}">
+                <span class="nav-icon">AN</span>
+                <span>Analysis</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="sidebar-link">
+                <span class="nav-icon">LO</span>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-shell">
+        <header class="main-header">
+            <div>
+                <p class="page-chip">{% block page_chip %}Dashboard{% endblock %}</p>
+                <h1>Good morning, {{ current_user.username }}</h1>
+                <p class="header-subtitle">Track your expenses and insights</p>
+            </div>
+            <div class="header-actions">
+                {% block header_action %}{% endblock %}
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <section class="flash-stack">
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </section>
+            {% endif %}
+        {% endwith %}
+
+        <main class="page-content">
+    {% else %}
+    <div class="guest-shell">
+        <header class="guest-topbar">
+            <a class="guest-brand" href="{{ url_for('index') }}">AI Budget Planner</a>
+            <nav class="guest-nav">
+                <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}">Login</a>
+                <a href="{{ url_for('signup') }}" class="{% if request.endpoint == 'signup' %}active{% endif %}">Sign Up</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <section class="flash-stack guest-flashes">
+                {% for category, message in messages %}
+                {% if request.endpoint != 'login' or category == 'error' %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endif %}
+                {% endfor %}
+            </section>
+            {% endif %}
+        {% endwith %}
+
+        <main class="guest-content">
+    {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

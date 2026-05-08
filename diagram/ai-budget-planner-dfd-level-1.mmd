@@ -1,0 +1,24 @@
+flowchart TD
+    U[User] --> A[Authentication]
+    U --> T[Transaction Management]
+    U --> D[Dashboard]
+    U --> F[Forecasting]
+    U --> I[Insights]
+
+    A --> DB[SQLite Database]
+    T --> DB
+    D --> DB
+    F --> DB
+    I --> DB
+
+    DB --> A
+    DB --> T
+    DB --> D
+    DB --> F
+    DB --> I
+
+    A --> U
+    T --> U
+    D --> U
+    F --> U
+    I --> U

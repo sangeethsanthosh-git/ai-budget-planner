@@ -1,0 +1,58 @@
+classDiagram
+    class User {
+        +int id
+        +string username
+        +string password_hash
+        +string created_at
+        +signup()
+        +login()
+        +logout()
+    }
+
+    class Expense {
+        +int id
+        +int user_id
+        +string date
+        +string category
+        +float amount
+        +string payment_mode
+        +string created_at
+        +string updated_at
+        +addExpense()
+        +editExpense()
+        +deleteExpense()
+    }
+
+    class ForecastService {
+        +buildForecastPreview(monthlySeries)
+        +chooseBestForecast(mlResult, fallbackResult)
+        +forecastExpenses(userId)
+    }
+
+    class DatabaseManager {
+        +initDb()
+        +createUser(username, passwordHash)
+        +getUserByUsername(username)
+        +getUserById(userId)
+        +createExpense(userId, payload)
+        +updateExpense(expenseId, userId, payload)
+        +deleteExpense(expenseId, userId)
+        +getExpensesForUser(userId)
+    }
+
+    class MLModel {
+        +buildTrainingDataset(monthlySeries)
+        +evaluateModel(name, model, monthlySeries)
+        +runMlModels(monthlySeries)
+    }
+
+    class FallbackService {
+        +predictWithFallback(monthlySeries)
+    }
+
+    User "1" --> "0..*" Expense : has
+    DatabaseManager --> User : manages
+    DatabaseManager --> Expense : stores
+    ForecastService --> DatabaseManager : reads
+    ForecastService --> MLModel : uses
+    ForecastService --> FallbackService : uses

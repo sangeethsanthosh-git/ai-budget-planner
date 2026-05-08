@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions | AI Budget Planner{% endblock %}
+{% block page_chip %}Transactions{% endblock %}
+{% block header_action %}
+<div class="header-action-group">
+    <a class="button button-secondary" href="{{ url_for('export_expenses') }}">Export CSV</a>
+    <a class="button" href="{{ url_for('add_expense') }}">Add Transaction</a>
+</div>
+{% endblock %}
+
+{% block content %}
+{% set current_month_total = user_summary.monthly_series[-1].total if user_summary.monthly_series else 0 %}
+
+<section class="summary-grid summary-grid-compact">
+    <article class="summary-card">
+        <p class="summary-label">Total Transactions</p>
+        <h2>{{ records | length }}</h2>
+        <p class="summary-note">All recorded entries</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">This Month Spending</p>
+        <h2>{{ current_month_total | currency }}</h2>
+        <p class="summary-note">Latest monthly total</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Total Expense</p>
+        <h2>{{ user_summary.total_expense | currency }}</h2>
+        <p class="summary-note">All recorded expenses</p>
+    </article>
+</section>
+
+<section class="panel table-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Transactions</h3>
+            <p>Manage your full transaction history.</p>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="table-wrapper">
+        <table class="fin-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment Mode</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in records %}
+                <tr>
+                    <td>{{ item.display_date }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.amount | currency }}</td>
+                    <td><span class="status-pill">{{ item.entry_type }}</span></td>
+                    <td>{{ item.payment_mode }}</td>
+                    <td class="table-actions">
+                        <a class="table-link" href="{{ url_for('edit_expense', expense_id=item.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('delete_expense', expense_id=item.id) }}" onsubmit="return confirm('Delete this transaction?');">
+                            <button class="inline-button" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No transactions available yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

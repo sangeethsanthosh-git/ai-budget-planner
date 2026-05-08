@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up | AI Budget Planner{% endblock %}
+
+{% block content %}
+<section class="panel guest-panel auth-panel">
+    <div class="guest-panel-head">
+        <h1>Create Account</h1>
+        <p>Start tracking your expenses in a clean financial dashboard.</p>
+    </div>
+    <form method="post" class="form-grid">
+        <div>
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Choose username" required>
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Choose password" required>
+        </div>
+        <div>
+            <label for="confirm_password">Confirm Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" placeholder="Re-enter password" required>
+        </div>
+        <button class="button" type="submit">Create Account</button>
+    </form>
+</section>
+{% endblock %}

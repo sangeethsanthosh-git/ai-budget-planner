@@ -1,0 +1,10 @@
+%%{init: {"theme": "neutral", "themeVariables": {"background": "#ffffff"}}}%%
+flowchart TD
+    U[User] --> B[Browser]
+    B --> F[Flask Backend]
+    F --> D[SQLite Database]
+    F --> FL[Fallback Logic]
+    FL --> M[ML Module]
+    FL --> O[Optional DL Module]
+    F --> C[Chart.js Dashboard]
+    C --> B

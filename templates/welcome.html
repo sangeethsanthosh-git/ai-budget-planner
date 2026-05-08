@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome | AI Budget Planner{% endblock %}
+
+{% block content %}
+<section class="panel guest-panel guest-hero">
+    <div class="guest-panel-head">
+        <h1>Smart expense tracking in one clean dashboard</h1>
+        <p>Monitor your spending, review your monthly trend, and stay prepared for the next month.</p>
+    </div>
+    <div class="action-row">
+        <a class="button" href="{{ url_for('login') }}">Login</a>
+        <a class="button button-secondary" href="{{ url_for('signup') }}">Create Account</a>
+    </div>
+</section>
+{% endblock %}

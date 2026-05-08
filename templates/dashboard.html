@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | AI Budget Planner{% endblock %}
+{% block page_chip %}Dashboard{% endblock %}
+{% block header_action %}
+<a class="button button-secondary" href="{{ url_for('add_expense') }}">Add Transaction</a>
+{% endblock %}
+
+{% block content %}
+<section class="summary-grid">
+    <article class="summary-card">
+        <p class="summary-label">Estimated Budget</p>
+        {% if dashboard_forecast.success %}
+        <h2>{{ dashboard_forecast.prediction | currency }}</h2>
+        <p class="summary-note">Next-day estimate based on daily spending</p>
+        {% else %}
+        <h2>Not enough data</h2>
+        <p class="summary-note">Keep tracking expenses to unlock an estimate</p>
+        {% endif %}
+    </article>
+    <article class="panel quick-transaction-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Quick Transaction</h3>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('quick_add_transaction') }}" class="quick-form">
+            <div>
+                <label for="quick-date">Date</label>
+                <input id="quick-date" name="date" type="date" value="{{ quick_form_values.date }}" required>
+            </div>
+            <div>
+                <label for="quick-category">Category</label>
+                <select id="quick-category" name="category" required>
+                    {% for category in allowed_categories %}
+                    <option value="{{ category }}" {% if quick_form_values.category == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="quick-amount">Amount</label>
+                <input id="quick-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+            <div>
+                <label for="quick-payment-mode">Payment</label>
+                <select id="quick-payment-mode" name="payment_mode" required>
+                    {% for mode in payment_modes %}
+                    <option value="{{ mode }}" {% if quick_form_values.payment_mode == mode %}selected{% endif %}>{{ mode }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button quick-submit" type="submit">Add</button>
+        </form>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Monthly Budget Target</h3>
+                <p>Set a spending target and track this month against it.</p>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('set_budget_target') }}" class="budget-form">
+            <div>
+                <label for="monthly-budget">Monthly Budget</label>
+                <input id="monthly-budget" name="monthly_budget" type="number" min="0.01" step="0.01" placeholder="25000.00" value="{{ user_summary.budget_snapshot.monthly_budget or '' }}" required>
+            </div>
+            <button class="button" type="submit">Save Budget</button>
+        </form>
+        <div class="budget-progress-card">
+            <div class="budget-progress-top">
+                <strong>{{ user_summary.budget_snapshot.status }}</strong>
+                {% if user_summary.budget_snapshot.has_budget %}
+                <span>{{ user_summary.budget_snapshot.current_month_total | currency }} / {{ user_summary.budget_snapshot.monthly_budget | currency }}</span>
+                {% else %}
+                <span>Add a target to start tracking progress.</span>
+                {% endif %}
+            </div>
+            <div class="budget-progress-track">
+                <span class="budget-progress-fill tone-{{ user_summary.budget_snapshot.status_tone }}" style="width: {{ user_summary.budget_snapshot.progress_percent }}%;"></span>
+            </div>
+            {% if user_summary.budget_snapshot.has_budget %}
+            <p class="summary-note">
+                {% if user_summary.budget_snapshot.remaining >= 0 %}
+                Remaining this month: {{ user_summary.budget_snapshot.remaining | currency }}
+                {% else %}
+                Over budget by {{ (user_summary.budget_snapshot.remaining * -1) | currency }}
+                {% endif %}
+            </p>
+            {% endif %}
+        </div>
+    </article>
+
+    <article class="panel insights-panel">
+        <div class="panel-header">
+            <div>
+                <h3>AI Insights</h3>
+            </div>
+        </div>
+        <ul class="insight-list">
+            {% for insight in ai_insights %}
+            <li class="insight-item">{{ insight }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}

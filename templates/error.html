@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | AI Budget Planner{% endblock %}
+{% block page_chip %}Notice{% endblock %}
+
+{% block content %}
+<section class="panel guest-panel">
+    <div class="guest-panel-head">
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+    </div>
+    <div class="action-row">
+        <a class="button" href="{{ url_for('index') }}">Return Home</a>
+    </div>
+</section>
+{% endblock %}

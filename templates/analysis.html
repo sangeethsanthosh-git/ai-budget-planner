@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis | AI Budget Planner{% endblock %}
+{% block page_chip %}Analysis{% endblock %}
+{% block header_action %}
+<a class="button button-secondary" href="{{ url_for('forecast') }}">Back to Forecast</a>
+{% endblock %}
+
+{% block content %}
+<section class="summary-grid">
+    <article class="summary-card summary-card-primary">
+        <p class="summary-label">Best Model</p>
+        <h2>{{ analysis.best_model.name or "Unavailable" }}</h2>
+        <p class="summary-note">Selected by lowest NRMSE</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Model Error</p>
+        {% if analysis.best_model.mape is not none %}
+        <h2>{{ "%.2f"|format(analysis.best_model.mape) }}%</h2>
+        <p class="summary-note">MAPE for the selected model</p>
+        {% else %}
+        <h2>Unavailable</h2>
+        <p class="summary-note">No trained model available yet</p>
+        {% endif %}
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Forecast Value</p>
+        {% if analysis.forecast_result.success %}
+        <h2>{{ analysis.forecast_result.prediction | currency }}</h2>
+        <p class="summary-note">Predicted next-day expense</p>
+        {% else %}
+        <h2>Unavailable</h2>
+        <p class="summary-note">Forecast unavailable</p>
+        {% endif %}
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Daily Points</p>
+        <h2>{{ analysis.daily_point_count or analysis.record_count }}</h2>
+        <p class="summary-note">Daily time-series rows used by ML</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Combined Records</p>
+        <h2>{{ analysis.record_count }}</h2>
+        <p class="summary-note">Cleaned expense records passed to ML</p>
+    </article>
+</section>
+
+<section class="panel table-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Comparison Table</h3>
+            <p>Daily forecasting metrics from the time-based test split.</p>
+        </div>
+    </div>
+    <div class="table-wrapper">
+        <table class="fin-table">
+            <thead>
+                <tr>
+                    <th>Model</th>
+                    <th>MAE</th>
+                    <th>RMSE</th>
+                    <th>MAPE</th>
+                    <th>NRMSE</th>
+                    <th>R2</th>
+                    <th>Train Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in analysis.comparison_rows %}
+                <tr{% if row.Model == analysis.best_model.name %} style="background-color: #f3f3f3; font-weight: 600;"{% endif %}>
+                    <td>{{ row.Model }}</td>
+                    <td>{{ row.MAE if row.MAE is not none else "Skipped" }}</td>
+                    <td>{{ row.RMSE if row.RMSE is not none else "Skipped" }}</td>
+                    <td>{% if row.MAPE is not none %}{{ "%.2f"|format(row.MAPE) }}%{% else %}Skipped{% endif %}</td>
+                    <td>{{ row.NRMSE if row.NRMSE is not none else "Skipped" }}</td>
+                    <td>{{ row.R2 if row.R2 is not none else "Skipped" }}</td>
+                    <td>{{ row["Train Time"] if row["Train Time"] is not none else "Skipped" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="analysis-grid">
+    <article class="panel analysis-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Correlation Heatmap</h3>
+                <p>Pandas correlation rendered with Matplotlib.</p>
+            </div>
+        </div>
+        {% if analysis.charts.correlation_heatmap %}
+        <img class="analysis-image" src="{{ analysis.charts.correlation_heatmap }}" alt="Correlation heatmap">
+        {% else %}
+        <div class="empty-state"><p>Correlation heatmap unavailable.</p></div>
+        {% endif %}
+    </article>
+
+    <article class="panel analysis-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Covariance Matrix</h3>
+                <p>Pandas covariance rendered with Matplotlib.</p>
+            </div>
+        </div>
+        {% if analysis.charts.covariance_heatmap %}
+        <img class="analysis-image" src="{{ analysis.charts.covariance_heatmap }}" alt="Covariance heatmap">
+        {% else %}
+        <div class="empty-state"><p>Covariance matrix unavailable.</p></div>
+        {% endif %}
+    </article>
+    
+    <article class="panel analysis-panel analysis-panel-wide">
+        <div class="panel-header">
+            <div>
+                <h3>Normalized Error Comparison</h3>
+                <p>Lower NRMSE indicates better daily forecasting performance.</p>
+            </div>
+        </div>
+        {% if analysis.charts.nrmse_comparison %}
+        <img class="analysis-image" src="{{ analysis.charts.nrmse_comparison }}" alt="Normalized error comparison chart">
+        {% else %}
+        <div class="empty-state"><p>Normalized error comparison unavailable.</p></div>
+        {% endif %}
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Model Plots</h3>
+            <p>Actual versus predicted values for each trained model.</p>
+        </div>
+    </div>
+    <div class="model-plot-grid">
+        {% for item in analysis.charts.model_charts %}
+        <article class="panel nested-panel">
+            <div class="panel-header">
+                <div>
+                    <h3>{{ item.model }}</h3>
+                    <p>{% if item.status == "trained" %}Evaluation visuals{% else %}{{ item.reason }}{% endif %}</p>
+                </div>
+            </div>
+            {% if item.actual_vs_predicted %}
+            <img class="analysis-image" src="{{ item.actual_vs_predicted }}" alt="Actual vs predicted plot for {{ item.model }}">
+            {% endif %}
+            {% if not item.actual_vs_predicted %}
+            <div class="empty-state"><p>Visuals unavailable for this model.</p></div>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>AI Insights</h3>
+        </div>
+    </div>
+    <ul class="insight-list">
+        {% for insight in ai_insights %}
+        <li class="insight-item">{{ insight }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

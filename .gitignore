@@ -1,0 +1,9 @@
+.env
+__pycache__/
+budget_planner.db
+venv/
+*.pyc
+*.pyo
+*.pyd
+outputs/
+.sixth/

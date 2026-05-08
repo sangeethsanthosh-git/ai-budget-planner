@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Forecast | AI Budget Planner{% endblock %}
+{% block page_chip %}Forecast{% endblock %}
+{% block header_action %}
+<a class="button button-secondary" href="{{ url_for('expenses') }}">View Transactions</a>
+{% endblock %}
+
+{% block content %}
+{% set current_month_total = user_summary.monthly_series[-1].total if user_summary.monthly_series else 0 %}
+{% set balance_value = user_summary.balance if user_summary.balance > 0 else 0 %}
+
+<section class="summary-grid">
+    <article class="summary-card summary-card-primary">
+        <p class="summary-label">Estimated Budget</p>
+        {% if forecast_result.success %}
+        <h2>{{ forecast_result.prediction | currency }}</h2>
+        <p class="summary-note">Next-day estimate based on daily spending</p>
+        {% else %}
+        <h2>Not enough data</h2>
+        <p class="summary-note">Add more daily expenses to unlock your estimate</p>
+        {% endif %}
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">This Month Spending</p>
+        <h2>{{ current_month_total | currency }}</h2>
+        <p class="summary-note">Latest monthly total</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Total Expense</p>
+        <h2>{{ user_summary.total_expense | currency }}</h2>
+        <p class="summary-note">All recorded expenses</p>
+    </article>
+    <article class="summary-card">
+        <p class="summary-label">Savings</p>
+        <h2>{{ balance_value | currency }}</h2>
+        <p class="summary-note">Available balance</p>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Budget Progress</h3>
+            <p>Compare this month spending with your saved target.</p>
+        </div>
+    </div>
+    <div class="budget-progress-card">
+        <div class="budget-progress-top">
+            <strong>{{ user_summary.budget_snapshot.status }}</strong>
+            {% if user_summary.budget_snapshot.has_budget %}
+            <span>{{ user_summary.budget_snapshot.current_month_total | currency }} / {{ user_summary.budget_snapshot.monthly_budget | currency }}</span>
+            {% else %}
+            <span>Set your monthly budget from the dashboard to unlock this view.</span>
+            {% endif %}
+        </div>
+        <div class="budget-progress-track">
+            <span class="budget-progress-fill tone-{{ user_summary.budget_snapshot.status_tone }}" style="width: {{ user_summary.budget_snapshot.progress_percent }}%;"></span>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel chart-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Monthly Expense Trend</h3>
+                <p>See how your spending changes over time.</p>
+            </div>
+        </div>
+        {% if monthly_series %}
+        <canvas id="forecastTrendChart"></canvas>
+        <div class="chart-fallback" id="forecastTrendFallback">Trend chart unavailable right now.</div>
+        {% else %}
+        <div class="empty-state">
+            <p>No monthly trend is available yet.</p>
+        </div>
+        {% endif %}
+    </article>
+
+    <article class="panel insights-panel">
+        <div class="panel-header">
+            <div>
+                <h3>AI Insights</h3>
+            </div>
+        </div>
+        <ul class="insight-list">
+            {% for insight in ai_insights %}
+            <li class="insight-item">{{ insight }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+if (!window.Chart) {
+    document.write('<script src="{{ url_for("static", filename="js/chart.umd.min.js") }}"><\/script>');
+}
+</script>
+<script>
+const forecastMonthLabels = {{ monthly_series | map(attribute='label') | list | tojson }};
+const forecastMonthValues = {{ monthly_series | map(attribute='total') | list | tojson }};
+
+function showForecastFallback(id) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.style.display = 'block';
+    }
+}
+
+if (window.Chart && forecastMonthLabels.length > 0) {
+    new Chart(document.getElementById('forecastTrendChart'), {
+        type: 'line',
+        data: {
+            labels: forecastMonthLabels,
+            datasets: [{
+                data: forecastMonthValues,
+                borderColor: '#111111',
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 4,
+                pointBackgroundColor: '#111111',
+                fill: false,
+                tension: 0.2
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+} else if (forecastMonthLabels.length > 0) {
+    showForecastFallback('forecastTrendFallback');
+}
+</script>
+{% endblock %}

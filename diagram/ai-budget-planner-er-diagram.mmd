@@ -1,0 +1,20 @@
+erDiagram
+    users ||--o{ expenses : has
+
+    users {
+        INTEGER id PK
+        TEXT username UK
+        TEXT password_hash
+        TEXT created_at
+    }
+
+    expenses {
+        INTEGER id PK
+        INTEGER user_id FK
+        TEXT date
+        TEXT category
+        REAL amount
+        TEXT payment_mode
+        TEXT created_at
+        TEXT updated_at
+    }
